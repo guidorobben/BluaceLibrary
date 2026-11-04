@@ -14,13 +14,15 @@ codeunit 83990 "Library - Sales LIB"
         tabledata "Sales Plan. Line TPZS" = r,
         tabledata "Sales Realization TPZS" = rim,
         tabledata "Sales Rlz. Work Time TPZS" = r,
-        tabledata "Transaction Type" = ri;
+        tabledata "Transaction Type" = ri,
+        tabledata "VAT Posting Setup" = rm;
 
     var
         LibraryInventory: Codeunit "Library - Inventory";
         LibraryMarketing: Codeunit "Library - Marketing";
         LibraryRandom: Codeunit "Library - Random";
         LibrarySales: Codeunit "Library - Sales";
+        LibraryERM: Codeunit "Library - ERM";
 
     procedure CreateSalesOrderForCustomerNo(var SalesHeader: Record "Sales Header"; CustomerNo: Code[20])
     begin
@@ -373,4 +375,59 @@ codeunit 83990 "Library - Sales LIB"
         TransactionType.Validate(Description, Description);
         TransactionType.Insert(true);
     end;
+
+    procedure CreateSalesDocumentLine(var ObjectTPZS: Record "Object TPZS"; var SalesHeader: Record "Sales Header"; var SalesLine: Record "Sales Line"; var TypeOfServiceItem: Record Item; ValidOnDate: Date; HideDialog: Boolean)
+    var
+        SalesLineFromObjMethTPZS: Codeunit "Sales Line From Obj. Meth TPZS";
+    begin
+        SalesHeader.Init();
+        SalesHeader."Document Type" := SalesHeader."Document Type"::Order;
+
+        SalesLineFromObjMethTPZS.CreateSalesDocument(ObjectTPZS, SalesHeader, SalesLine, TypeOfServiceItem, ValidOnDate, false, false, HideDialog, true, Enum::"Tri-state Boolean TPZS"::" ");
+    end;
+
+    procedure CreateSalesRealization(var SalesRealizationTPZS: Record "Sales Realization TPZS"; SalesLine: Record "Sales Line"; WorkStartingDateTime: DateTime; WorkEndingDateTime: DateTime)
+    begin
+        CreateSalesRealization(SalesRealizationTPZS, SalesLine, WorkStartingDateTime, WorkEndingDateTime, 0DT, 0DT, 0);
+    end;
+
+    procedure SetRealizationStatus(var SalesRealizationTPZS: Record "Sales Realization TPZS")
+    var
+        RealizationStatusTPZS: Record "Realization Status TPZS";
+    begin
+        RealizationStatusTPZS.SetLoadFields(Code);
+        RealizationStatusTPZS.FindFirst();
+        SetRealizationStatus(SalesRealizationTPZS, RealizationStatusTPZS.Code);
+    end;
+
+    procedure SetRealizationStatus(var SalesRealizationTPZS: Record "Sales Realization TPZS"; RealizationStatusCode: Code[10])
+    begin
+        SalesRealizationTPZS.Validate("Realization Status Code", RealizationStatusCode);
+        SalesRealizationTPZS.SuspendStatusCheck(true);
+        SalesRealizationTPZS.Modify(true);
+    end;
+
+    procedure CreateVATPostingSetup(VATBusPostingGroup: Code[20]; VATProdPostingGroup: Code[20])
+    var
+        VATPostingSetup: Record "VAT Posting Setup";
+    begin
+        CreateVATPostingSetup(VATPostingSetup, VATBusPostingGroup, VATProdPostingGroup, false);
+    end;
+
+    procedure CreateVATPostingSetup(var VATPostingSetup: Record "VAT Posting Setup"; VATBusPostingGroup: Code[20]; VATProdPostingGroup: Code[20]; Blocked: Boolean)
+    begin
+        if VATPostingSetup.Get(VATBusPostingGroup, VATProdPostingGroup) then begin
+            if VATPostingSetup.Blocked <> Blocked then begin
+                VATPostingSetup.Validate(Blocked, Blocked);
+                VATPostingSetup.Modify(true);
+            end;
+            exit;
+        end;
+
+        LibraryERM.CreateVATPostingSetup(VATPostingSetup, VATBusPostingGroup, VATProdPostingGroup);
+        VATPostingSetup.Validate("Sales VAT Account", LibraryERM.CreateGLAccountNo());
+        VATPostingSetup.Validate(Blocked, Blocked);
+        VATPostingSetup.Modify(true);
+    end;
+
 }

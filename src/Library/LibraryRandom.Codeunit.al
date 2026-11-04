@@ -55,6 +55,15 @@ codeunit 83989 "Library - Random LIB"
             Result := Consumable.Value;
     end;
 
+    procedure FindAddressCompleteRandom(var Address: Text[100]; var PostCode: Code[20]; var City: Text[30])
+    var
+        HouseNo: Text[20];
+        HouseNoAdd: Text[10];
+    begin
+        FindAddressCompleteRandom(Address, HouseNo, HouseNoAdd, PostCode, City);
+        Address := Address + ' ' + HouseNo;
+    end;
+
     procedure FindAddressCompleteRandom(var Address: Text[100]; var HouseNo: Text[20]; var HouseNoAdd: Text[10]; var PostCode: Code[20]; var City: Text[30])
     begin
         Address := FindAddressRandom();

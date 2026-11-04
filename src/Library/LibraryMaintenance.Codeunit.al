@@ -29,11 +29,15 @@ codeunit 83965 "Library - Maintenance LIB"
 
     procedure CreateMaintenanceTemplateWithLines(var MaintSchedTemplHdrTPZS: Record "Maint. Sched. Templ. Hdr. TPZS"; ScheduleCalcTypeTPZS: Enum "Schedule Calc. Type TPZS")
     begin
-        CreateMaintenanceTemplateWithLines(MaintSchedTemplHdrTPZS, ScheduleCalcTypeTPZS, '', 0);
+        CreateMaintenanceTemplateWithLines(MaintSchedTemplHdrTPZS, ScheduleCalcTypeTPZS, 0);
     end;
 
-    procedure CreateMaintenanceTemplateWithLines(var MaintSchedTemplHdrTPZS: Record "Maint. Sched. Templ. Hdr. TPZS"; ScheduleCalcTypeTPZS: Enum "Schedule Calc. Type TPZS"; ItemNo: Code[20];
-                                                                                                                                                LinesToCreate: Integer)
+    procedure CreateMaintenanceTemplateWithLines(var MaintSchedTemplHdrTPZS: Record "Maint. Sched. Templ. Hdr. TPZS"; ScheduleCalcTypeTPZS: Enum "Schedule Calc. Type TPZS"; LinesToCreate: Integer)
+    begin
+        CreateMaintenanceTemplateWithLines(MaintSchedTemplHdrTPZS, ScheduleCalcTypeTPZS, '', LinesToCreate);
+    end;
+
+    procedure CreateMaintenanceTemplateWithLines(var MaintSchedTemplHdrTPZS: Record "Maint. Sched. Templ. Hdr. TPZS"; ScheduleCalcTypeTPZS: Enum "Schedule Calc. Type TPZS"; ItemNo: Code[20]; LinesToCreate: Integer)
     var
         MaintSchedTemplLineTPZS: Record "Maint. Sched. Templ. Line TPZS";
         DevMax: DateFormula;
@@ -55,6 +59,18 @@ codeunit 83965 "Library - Maintenance LIB"
             Evaluate(DevMax, DevMaxTok);
             CreateMaintenanceTemplateLine(MaintSchedTemplHdrTPZS, MaintSchedTemplLineTPZS, ItemNo, Periodicity, DevMin, DevMax);
         end;
+    end;
+
+    procedure CreateMaintenanceTemplateLine(var MaintSchedTemplHdrTPZS: Record "Maint. Sched. Templ. Hdr. TPZS"; var MaintSchedTemplLineTPZS: Record "Maint. Sched. Templ. Line TPZS"; ItemNo: Code[20]; Periodicity: Text; DevMinDate: Text; DevMaxDate: Text)
+    var
+        CurrentPeriodicity: DateFormula;
+        DevMax: DateFormula;
+        DevMin: DateFormula;
+    begin
+        Evaluate(CurrentPeriodicity, Periodicity);
+        Evaluate(DevMin, DevMinDate);
+        Evaluate(DevMax, DevMaxDate);
+        CreateMaintenanceTemplateLine(MaintSchedTemplHdrTPZS, MaintSchedTemplLineTPZS, ItemNo, CurrentPeriodicity, DevMin, DevMax);
     end;
 
     procedure CreateMaintenanceTemplateLine(var MaintSchedTemplHdrTPZS: Record "Maint. Sched. Templ. Hdr. TPZS"; var MaintSchedTemplLineTPZS: Record "Maint. Sched. Templ. Line TPZS")
@@ -101,10 +117,7 @@ codeunit 83965 "Library - Maintenance LIB"
         MaintTemplateNormTPZS.DeleteAll(false);
     end;
 
-    procedure CreateMaintenanceNorm(ObjectNormTypeTPZS: Enum "Object Norm Type TPZS"; ObjectNormNo: Code[20];
-                                                            RelatedNormTypeTPZS: Enum "Related Norm Type TPZS";
-                                                            RelatedNormNo: Code[20];
-                                                            MaintScheduldeTemplateNo: Code[20])
+    procedure CreateMaintenanceNorm(ObjectNormTypeTPZS: Enum "Object Norm Type TPZS"; ObjectNormNo: Code[20]; RelatedNormTypeTPZS: Enum "Related Norm Type TPZS"; RelatedNormNo: Code[20]; MaintScheduldeTemplateNo: Code[20])
     var
         MaintTemplateNormTPZS: Record "Maint. Template Norm TPZS";
     begin
@@ -134,14 +147,16 @@ codeunit 83965 "Library - Maintenance LIB"
     end;
 
     procedure CreateObjectMaintenanceSchedule(var ObjectTPZS: Record "Object TPZS")
+    begin
+        CreateObjectMaintenanceSchedule(ObjectTPZS, Today());
+    end;
+
+    procedure CreateObjectMaintenanceSchedule(var ObjectTPZS: Record "Object TPZS"; ReferenceDate: Date)
     var
         CreateObjectMaintMethTPZS: Codeunit "Create Object Maint. Meth TPZS";
         MaintScheduleCreated, MaintScheduleUpdated : Boolean;
-        ValidOnDate: Date;
     begin
-        //Bypass InternalsVisible
-        ValidOnDate := Today();
-        CreateObjectMaintMethTPZS.CreateObjectMaintenanceSchedule(ObjectTPZS, MaintScheduleCreated, MaintScheduleUpdated, ValidOnDate, not GuiAllowed());
+        CreateObjectMaintMethTPZS.CreateObjectMaintenanceSchedule(ObjectTPZS, MaintScheduleCreated, MaintScheduleUpdated, ReferenceDate, not GuiAllowed());
         ObjectTPZS.Validate("Maint. Schedule Updated", true);
         ObjectTPZS.Modify(true);
     end;

@@ -59,6 +59,42 @@ codeunit 83988 "Library - Resource LIB"
         Resource.Modify(true);
     end;
 
+    procedure CreateResource(var Resource: Record Resource; ResourceNo: Code[20]; ResourceName: Text[100]; UoMCode: Code[10]; ResourceGroupNo: Code[20]; LocationCode: Code[10])
+    var
+        GeneralPostingSetup: Record "General Posting Setup";
+        UnitOfMeasure: Record "Unit of Measure";
+        VATPostingSetup: Record "VAT Posting Setup";
+        // LibraryRandom: Codeunit "Library - Random";
+        UnitCost: Decimal;
+    begin
+        Clear(Resource);
+        UnitOfMeasure.SetLoadFields(Code);
+        UnitOfMeasure.Get(UoMCode);
+        LibraryERM.FindGeneralPostingSetupInvtFull(GeneralPostingSetup);
+        LibraryERM.FindVATPostingSetupInvt(VATPostingSetup);
+
+        if not Resource.Get(ResourceNo) then begin
+            Resource.Init();
+            if ResourceNo <> '' then
+                Resource.Validate("No.", ResourceNo);
+            Resource.Insert(true);
+        end;
+
+        if ResourceName <> '' then
+            Resource.Validate(Name, ResourceName)
+        else
+            Resource.Validate(Name, Resource."No.");  // Validate Name as No. because value is not important.
+        Resource.Validate("Base Unit of Measure", UnitOfMeasure.Code);
+        UnitCost := LibraryRandom.RandInt(100);
+        Resource.Validate("Direct Unit Cost", UnitCost);  // Required field - value is not important.
+        Resource.Validate("Unit Price", UnitCost + 10);  // Required field - value is not important.
+        Resource.Validate("Gen. Prod. Posting Group", GeneralPostingSetup."Gen. Prod. Posting Group");
+        Resource.Validate("VAT Prod. Posting Group", VATPostingSetup."VAT Prod. Posting Group");
+        Resource.Validate("Resource Group No.", ResourceGroupNo);
+        Resource.Validate("Location Code TPZS", LocationCode);
+        Resource.Modify(true);
+    end;
+
     procedure CreateResourceUnitOfMeasureTravelKm(Resource: Record Resource)
     var
         ResourcesSetup: Record "Resources Setup";

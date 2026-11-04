@@ -7,6 +7,7 @@ codeunit 83983 "Library - Object LIB"
         tabledata "Contract Line TPZS" = r,
         tabledata "Contract Setup TPZS" = r,
         tabledata Customer = rm,
+        tabledata Item = r,
         tabledata "Item Planning Norm TPZS" = ri,
         tabledata "Item Usage Norm TPZS" = ri,
         tabledata "Job Planning Line" = r,
@@ -232,21 +233,27 @@ codeunit 83983 "Library - Object LIB"
         CreateObjectWithContract(ObjectTPZS, ObjectTemplateTPZS);
     end;
 
-    procedure CreateObjectTemplate(var ObjectTemplateTPZS: Record "Object Template TPZS")
+    // procedure CreateObjectTemplate(var ObjectTemplateTPZS: Record "Object Template TPZS")
+    // begin
+    //     //TODO Complete
+    //     ObjectTemplateTPZS.Init();
+    //     ObjectTemplateTPZS.Insert(true);
+    //     ObjectTemplateTPZS.Validate(Description, ObjectTemplateTPZS."No.");
+    //     ObjectTemplateTPZS.Modify(true);
+    // end;
+
+    procedure CreateObjectTemplate(var ObjectTemplateTPZS: Record "Object Template TPZS"; TemplateNo: Code[20]; Description: Text[100])
     begin
         //TODO Complete
         ObjectTemplateTPZS.Init();
-        ObjectTemplateTPZS.Insert(true);
-    end;
-
-    procedure CreateObjectTemplate(var ObjectTemplateTPZS: Record "Object Template TPZS"; Code: Code[20]; Description: Text[100])
-    begin
-        //TODO Complete
-        ObjectTemplateTPZS.Init();
-        ObjectTemplateTPZS.Validate("No.", Code);
+        if TemplateNo <> '' then
+            ObjectTemplateTPZS.Validate("No.", TemplateNo);
         ObjectTemplateTPZS.Insert(true);
 
-        ObjectTemplateTPZS.Validate(Description, Description);
+        if Description = '' then
+            ObjectTemplateTPZS.Validate(Description, ObjectTemplateTPZS."No.")
+        else
+            ObjectTemplateTPZS.Validate(Description, Description);
         ObjectTemplateTPZS.Modify(true);
     end;
 
@@ -514,5 +521,28 @@ codeunit 83983 "Library - Object LIB"
     procedure GetActiveContractArchiveLine(ObjectTPZS: Record "Object TPZS"; var ContrArchiveLineTPZS: Record "Contr. Archive Line TPZS"; ValidOnDate: Date): Boolean
     begin
         exit(ObjectTPZS.GetActiveContractArchiveLine(ContrArchiveLineTPZS, ValidOnDate));
+    end;
+
+    procedure CreateObjectWithContact(var ObjectTPZS: Record "Object TPZS"; InstallationDate: Date)
+    var
+        Contact: Record Contact;
+        Customer: Record Customer;
+        Item: Record Item;
+    begin
+        if InstallationDate = 0D then
+            InstallationDate := Today();
+
+        CreateObject(ObjectTPZS, true, InstallationDate);
+        ObjectTPZS.Validate(Description, 'With Maint. schedule');
+        ObjectTPZS.Modify(true);
+
+        LibrarySalesLIB.CreatePersonContactWithCustomer(Contact);
+        CreateObjectContact(ObjectTPZS, 'KLANT', InstallationDate - 600, 0D, Contact."No.");
+
+        Item.SetLoadFields("VAT Prod. Posting Group");
+        Item.Get(ObjectTPZS."Price Item No.");
+        Customer.SetLoadFields("VAT Bus. Posting Group");
+        Customer.Get(ObjectTPZS.GetSellToCustomer(WorkDate()));
+        LibrarySalesLIB.CreateVATPostingSetup(Customer."VAT Bus. Posting Group", Item."VAT Prod. Posting Group");
     end;
 }
