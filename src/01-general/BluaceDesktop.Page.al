@@ -269,7 +269,8 @@ page 83980 "Bluace Desktop LIB"
         SessionManager: Codeunit "Session Manager LIB";
     begin
         LanguageId := SessionManager.CurrentLanguageId();
-        LocaleId := SessionManager.CurrentLocaleId()
+        LocaleId := SessionManager.CurrentLocaleId();
+        SetWorkDateToToday();
     end;
 
     local procedure SetWorkDateToToday()
