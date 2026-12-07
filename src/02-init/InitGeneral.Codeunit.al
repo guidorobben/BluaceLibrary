@@ -162,7 +162,7 @@ codeunit 83953 "Init. General LIB"
     begin
         if not UserSetup.Get(UserId()) then begin
             UserSetup.Init();
-            UserSetup.Validate("User ID", UserId());
+            UserSetup.Validate("User ID", CopyStr(UserId(), 1, 50));
             UserSetup.Validate("Salespers./Purch. Code", 'GP');
             UserSetup.Validate("Unlimited Purchase Approval", true);
             UserSetup.Validate("Unlimited Sales Approval", true);

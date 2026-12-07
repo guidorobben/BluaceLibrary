@@ -90,7 +90,8 @@ codeunit 83989 "Library - Random LIB"
         Consumable.SetRange(Type, Consumable.Type::"First Name");
         Count := Consumable.Count();
 
-        if Count = 0 then exit;
+        if Count = 0 then
+            exit;
 
         NextCount := LibraryRandom.RandIntInRange(1, Count);
         if Consumable.Next(NextCount) <> 0 then
@@ -134,7 +135,8 @@ codeunit 83989 "Library - Random LIB"
         Consumable.SetRange(Type, ConsumableType);
         Count := Consumable.Count();
 
-        if Count = 0 then exit;
+        if Count = 0 then
+            exit;
 
         NextCount := LibraryRandom.RandIntInRange(1, Count);
         if Consumable.Next(NextCount) <> 0 then
@@ -184,7 +186,8 @@ codeunit 83989 "Library - Random LIB"
         Consumable.SetRange(Type, Consumable.Type::"Last Name");
         Count := Consumable.Count();
 
-        if Count = 0 then exit;
+        if Count = 0 then
+            exit;
 
         NextCount := LibraryRandom.RandIntInRange(1, Count);
         if Consumable.Next(NextCount) <> 0 then
@@ -230,7 +233,8 @@ codeunit 83989 "Library - Random LIB"
         if TempItem.FindFirst() then; //Easy
 
         RecordCount := TempItem.Count();
-        if RecordCount = 0 then exit;
+        if RecordCount = 0 then
+            exit;
 
         NextCount := LibraryRandom.RandIntInRange(1, RecordCount);
         if TempItem.Next(NextCount) <> 0 then

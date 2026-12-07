@@ -593,8 +593,7 @@ codeunit 83982 "Library - Skill LIB"
         exit(AlreadyHasSkillType(Database::"Contr. Template Header TPZS", ContrTemplateHeaderTPZS.SystemId, SkillTypeTPZS, false, EmptyGuid));
     end;
 
-    local procedure AlreadyHasSkillType(TableId: Integer; SourceSystemId: Guid; SkillType: Enum "Skill Type TPZS"; ShowError: Boolean;
-                                                                                               CurrentSystemId: Guid) SkillExist: Boolean
+    local procedure AlreadyHasSkillType(TableId: Integer; SourceSystemId: Guid; SkillType: Enum "Skill Type TPZS"; ShowError: Boolean; CurrentSystemId: Guid) SkillExist: Boolean
     var
         SkillItemLineTPZS: Record "Skill Item Line TPZS";
         SkillTypeAlreadyExistErr: Label 'A skill type of type %1 ''%2'' is already selected. Only one skill of the type %1 is allowed.', Comment = '%1=Skill Type, %2=Skill Code';
