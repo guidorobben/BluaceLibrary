@@ -61,7 +61,7 @@ codeunit 83989 "Library - Random LIB"
         HouseNoAdd: Text[10];
     begin
         FindAddressCompleteRandom(Address, HouseNo, HouseNoAdd, PostCode, City);
-        Address := Address + ' ' + HouseNo;
+        Address := CopyStr(Address + ' ' + HouseNo, 1, MaxStrLen(Address));
     end;
 
     procedure FindAddressCompleteRandom(var Address: Text[100]; var HouseNo: Text[20]; var HouseNoAdd: Text[10]; var PostCode: Code[20]; var City: Text[30])
